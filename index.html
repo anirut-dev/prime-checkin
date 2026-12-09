@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เช็คอินงานปีใหม่ Prime</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans Thai', sans-serif;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: 100vh; padding: 24px;
+    background: #f8fafc; color: #1e293b;
+    text-align: center;
+  }
+  .logo { font-size: 3rem; margin-bottom: 16px; }
+  h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+  #msg { font-size: 1rem; color: #64748b; margin-top: 12px; }
+  .spinner {
+    width: 40px; height: 40px; margin: 24px auto;
+    border: 4px solid #e2e8f0;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn {
+    display: inline-block; margin-top: 20px;
+    padding: 12px 28px; border-radius: 8px;
+    background: #3b82f6; color: #fff;
+    font-size: 1rem; text-decoration: none;
+    cursor: pointer; border: none;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="logo">🎉</div>
+<h1>งานปีใหม่ Prime</h1>
+<div class="spinner" id="spinner"></div>
+<p id="msg">กำลังพาไปยังระบบเช็คอิน…</p>
+<button class="btn hidden" id="retry" onclick="load()">ลองใหม่</button>
+<script>
+function load() {
+  document.getElementById('spinner').className = 'spinner';
+  document.getElementById('retry').className = 'btn hidden';
+  document.getElementById('msg').textContent = 'กำลังพาไปยังระบบเช็คอิน…';
+
+  fetch('url.json?' + Date.now())
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => {
+      if (d && d.url) {
+        document.getElementById('msg').textContent = 'กำลังเปิดหน้าเช็คอิน…';
+        window.location.replace(d.url + '/checkin');
+      } else {
+        showError('ระบบยังไม่ได้เปิด — รอแอดมินเปิดระบบแล้วกดลองใหม่');
+      }
+    })
+    .catch(() => showError('โหลดไม่ได้ — ตรวจสัญญาณแล้วกดลองใหม่'));
+}
+
+function showError(text) {
+  document.getElementById('spinner').className = 'spinner hidden';
+  document.getElementById('msg').textContent = text;
+  document.getElementById('retry').className = 'btn';
+}
+
+load();
+</script>
+</body>
+</html>
